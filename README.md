@@ -46,7 +46,7 @@ PORT=8080
 CORS_ORIGIN=http://localhost:8080
 
 # Database configuration URL used by Prisma
-DATABASE_URL="postgresql://user:password@localhost:5432/ecommerce_db?schema=public"
+DATABASE_URL="your db URL"
 
 # Session configurations (Generated using crypto)
 SESSION_DURATION_MS=2592000000 # 30 days in milliseconds

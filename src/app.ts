@@ -7,6 +7,8 @@ import { errorMiddleware } from "./middlewares/error.middleware.js";
 import morgan from "morgan";
 import logger, { logStream } from "./utils/logger.js";
 import authRouter from "./routes/auth.routes.js";
+import productRouter from "./routes/product.routes.js";
+import categoryRouter from "./routes/category.route.js";
 
 const app = express();
 
@@ -31,6 +33,8 @@ app.use(cookieParser());
 // 4. Application Routes
 app.get("/health", (_req, res) => res.json({ ok: true }));
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/products", productRouter);
+app.use("/api/v1/categories", categoryRouter);
 
 // 5. Fallback Error Handlers
 app.use((_req, res) => res.status(404).json({ error: "Not found" }));
