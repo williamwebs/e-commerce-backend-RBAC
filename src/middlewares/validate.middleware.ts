@@ -15,7 +15,7 @@ export const validate = (schema: ZodType): RequestHandler => {
       // Overwrite with parsed data — this applies any Zod transforms/coercions
       // (e.g. z.coerce.number() turning "2" into 2) so the controller gets clean data
       if (parsed.body) req.body = parsed.body;
-      if (parsed.query) req.query = parsed.query as any;
+      if (parsed.query) Object.assign(req.query, parsed.query);
       if (parsed.params) req.params = parsed.params as any;
 
       next();

@@ -1,5 +1,6 @@
 import { prisma } from "../lib/prisma.js";
 import { ApiError } from "../utils/apiError.js";
+import { generateSlug } from "../utils/slug.js";
 import {
   CategoryInput,
   UpdateCategoryInput,
@@ -19,11 +20,13 @@ export const getCategoryById = async (id: string) => {
 
 export const createCategory = async (input: CategoryInput) => {
   const { name, description, imageUrl } = input;
+  const slug = generateSlug(name);
   const newCategory = await prisma.productCategory.create({
     data: {
       name,
       description,
       imageUrl,
+      slug,
     },
   });
   return newCategory;

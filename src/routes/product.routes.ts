@@ -4,11 +4,11 @@ import { authenticate } from "../middlewares/authenticate.middleware.js";
 import { authorize } from "../middlewares/authorize.middleware.js";
 import { verifyProductOwnership } from "../middlewares/verifyProductOwnership.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
-import { productSchema, updateProductSchema } from "../validators/product.validator.js";
+import { getProductsQuerySchema, productSchema, updateProductSchema } from "../validators/product.validator.js";
 
 const productRouter = Router();
 
-productRouter.get("/", getProducts)
+productRouter.get("/", validate(getProductsQuerySchema), getProducts)
 productRouter.get("/:id", getProductById)
 productRouter.post("/",authenticate, authorize("SELLER", "ADMIN"), validate(productSchema), createProduct)
 productRouter.patch("/:id",authenticate, authorize("SELLER", "ADMIN"), validate(updateProductSchema), verifyProductOwnership, updateProduct)

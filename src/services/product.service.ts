@@ -1,16 +1,58 @@
 import { Prisma } from "../../prisma/generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
+import { ProductQueryFilters } from "../types/index.js";
 import { ApiError } from "../utils/apiError.js";
 import {
   ProductInput,
   UpdateProductInput,
 } from "../validators/product.validator.js";
 
-// fetch all product irrespective of the seller (BUYER / ADMIN)
-export const getProducts = async () => {
-  const where:Prisma.ProductWhereInput = {}
-  const products = await prisma.product.findMany();
-  return products;
+export const getProducts = async (filters: ProductQueryFilters) => {
+  const { search, categoryId, sellerId, minPrice, maxPrice, sortBy = "createdAt", sortOrder, cursor, limit = 10} = filters;
+
+  const where: Prisma.ProductWhereInput = {};
+
+  if (categoryId) where.categoryId = categoryId;
+  if (sellerId) where.sellerId = sellerId;
+
+  // Price Range filter
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    where.price = {
+      gte: minPrice ?? undefined,
+      lte: maxPrice ?? undefined,
+    };
+  }
+
+  // Multi-field search (Name or SKU)
+  if (search) {
+    where.OR = [
+      { name: { contains: search, mode: "insensitive" } },
+      { sku: { contains: search, mode: "insensitive" } },
+    ];
+  }
+
+  const products = await prisma.product.findMany({
+    where,
+    take: limit + 1,
+    cursor: cursor ? { id: cursor } : undefined,
+    skip: cursor ? 1 : 0,
+    orderBy: [{ [sortBy]: sortOrder }, { id: "asc" }],
+  });
+
+  let nextCursor: string | null = null;
+
+  if (products.length > limit) {
+    const nextItem = products.pop();
+    nextCursor = nextItem?.id ?? null;
+  }
+
+  return {
+    items: products,
+    pageInfo: {
+      nextCursor,
+      hasNextPage: Boolean(nextCursor),
+    },
+  };
 };
 
 // fetch a product by ID (BUYER/SELLER/ADMIN)

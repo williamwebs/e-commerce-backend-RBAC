@@ -13,18 +13,20 @@ datasource db {
 }
 
 model User {
-  id                  String    @id @default(cuid())
-  email               String    @unique
+  id                  String     @id @default(cuid())
+  email               String     @unique
   name                String
   passwordHash        String
   profileImage        String?
-  role                UserRole  @default(BUYER)
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
-  failedLoginAttempts Int       @default(0)
+  role                UserRole   @default(BUYER)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  failedLoginAttempts Int        @default(0)
   lockedUntil         DateTime?
   sessions            Session[]
   products            Product[]
+  cart                Cart[] // why Cart and not Cart[]?
+  wishList            Wishlist[]
 
   @@map("users")
 }
@@ -59,6 +61,7 @@ model ProductCategory {
   name        String    @unique
   description String?
   imageUrl    String?
+  slug        String    @unique
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   products    Product[]
@@ -67,21 +70,84 @@ model ProductCategory {
 }
 
 model Product {
-  id          String          @id @default(cuid())
-  name        String
-  description String
-  imageUrl    String
-  sku         String?         @unique
-  categoryId  String
-  category    ProductCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  sellerId    String
-  seller      User            @relation(fields: [sellerId], references: [id], onDelete: Cascade)
-  price       Int
-  quantity    Int             @default(0)
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  id            String          @id @default(cuid())
+  name          String
+  description   String
+  imageUrl      String
+  sku           String?         @unique
+  categoryId    String
+  category      ProductCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  sellerId      String
+  seller        User            @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  price         Int
+  quantity      Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  cartItems     CartItem[]
+  wishlistItems WishlistItem[]
 
   @@index([sellerId])
   @@index([categoryId])
   @@map("products")
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    CartStatus @default(ACTIVE)
+  cartItem  CartItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([userId])
+  @@map("carts")
+}
+
+enum CartStatus {
+  ACTIVE
+  ABANDONED
+}
+
+model CartItem {
+  id               String   @id @default(cuid())
+  cartId           String
+  cart             Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId        String
+  product          Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity         Int
+  priceAtAddToCart Int
+  addedAt          DateTime @default(now())
+
+  @@unique([cartId, productId])
+  @@index([cartId])
+  @@index([productId])
+  @@map("cart_items")
+}
+
+model Wishlist {
+  id           String         @id @default(cuid())
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String         @default("Wishlist")
+  note         String?
+  wishListItem WishlistItem[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([userId])
+  @@map("wishlists")
+}
+
+model WishlistItem {
+  id         String   @id @default(cuid())
+  wishlistId String
+  wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([wishlistId, productId])
+  @@index([wishlistId])
+  @@index([productId])
+  @@map("wishlist_items")
 }
