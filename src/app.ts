@@ -8,7 +8,9 @@ import morgan from "morgan";
 import logger, { logStream } from "./utils/logger.js";
 import authRouter from "./routes/auth.routes.js";
 import productRouter from "./routes/product.routes.js";
-import categoryRouter from "./routes/category.route.js";
+import categoryRouter from "./routes/category.routes.js";
+import cartRouter from "./routes/cart.routes.js";
+import { defaultRateLimiter } from "./middlewares/rateLimit.js";
 
 const app = express();
 
@@ -35,6 +37,7 @@ app.get("/health", (_req, res) => res.json({ ok: true }));
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/products", productRouter);
 app.use("/api/v1/categories", categoryRouter);
+  app.use("/api/v1/carts", defaultRateLimiter, cartRouter);
 
 // 5. Fallback Error Handlers
 app.use((_req, res) => res.status(404).json({ error: "Not found" }));

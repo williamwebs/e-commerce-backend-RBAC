@@ -31,4 +31,4 @@ export const getProductsQuerySchema = z.object({
 });
 
 export type ProductInput = z.infer<typeof productSchema>["body"];
-export type UpdateProductInput = z.infer<typeof updateProductSchema>["body"];
+export type UpdateProductInput = z.infer<typeof updateProductSchema>["body"];   

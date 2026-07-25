@@ -257,7 +257,7 @@ export type ProductCategoryCreateInput = {
   name: string
   description?: string | null
   imageUrl?: string | null
-  slug?: string
+  slug: string
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.ProductCreateNestedManyWithoutCategoryInput
@@ -268,7 +268,7 @@ export type ProductCategoryUncheckedCreateInput = {
   name: string
   description?: string | null
   imageUrl?: string | null
-  slug?: string
+  slug: string
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutCategoryInput
@@ -301,7 +301,7 @@ export type ProductCategoryCreateManyInput = {
   name: string
   description?: string | null
   imageUrl?: string | null
-  slug?: string
+  slug: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -380,7 +380,7 @@ export type ProductCategoryCreateWithoutProductsInput = {
   name: string
   description?: string | null
   imageUrl?: string | null
-  slug?: string
+  slug: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -390,7 +390,7 @@ export type ProductCategoryUncheckedCreateWithoutProductsInput = {
   name: string
   description?: string | null
   imageUrl?: string | null
-  slug?: string
+  slug: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }

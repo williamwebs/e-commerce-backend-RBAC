@@ -11,7 +11,7 @@ export const getProducts = asyncHandler(async (req: Request, res: Response) => {
   return res.status(200).json({
     success: true,
     data: { products: products.items, pageInfo: products.pageInfo },
-  });
+  }); 
 });
 
 export const getProductById = asyncHandler(
