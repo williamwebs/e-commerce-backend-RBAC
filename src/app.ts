@@ -11,6 +11,7 @@ import productRouter from "./routes/product.routes.js";
 import categoryRouter from "./routes/category.routes.js";
 import cartRouter from "./routes/cart.routes.js";
 import { defaultRateLimiter } from "./middlewares/rateLimit.js";
+import wishlistRouter from "./routes/wishlist.routes.js";
 
 const app = express();
 
@@ -37,7 +38,8 @@ app.get("/health", (_req, res) => res.json({ ok: true }));
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/products", productRouter);
 app.use("/api/v1/categories", categoryRouter);
-  app.use("/api/v1/carts", defaultRateLimiter, cartRouter);
+app.use("/api/v1/carts", defaultRateLimiter, cartRouter);
+app.use("/api/v1/wishlists", defaultRateLimiter, wishlistRouter);
 
 // 5. Fallback Error Handlers
 app.use((_req, res) => res.status(404).json({ error: "Not found" }));

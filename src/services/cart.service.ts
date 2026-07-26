@@ -17,8 +17,8 @@ export const getCart = async (userId: string) => {
   if (!cart) return { items: [], total: 0 };
 
    const total = cart.cartItem.reduce(
-     (sum, item) => sum + item.quantity,
-    //  (sum, item) => sum + item.priceAtAddToCart * item.quantity,
+    //  (sum, item) => sum + item.quantity,
+     (sum, item) => sum + item.priceAtAddToCart * item.quantity,
      0,
    );
 

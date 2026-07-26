@@ -43,16 +43,16 @@ export const updateCartItem = asyncHandler(
     if (typeof productId !== "string" || productId.length === 0)
       throw new ApiError(400, "Product ID is required");
 
+        const { quantity } = req.body;
+
     const cart = await cartService.updateCartItem(
       req.user!.id,
       productId,
-      req.body,
+      quantity,
     );
-    return res
-      .status(200)
-      .json({
-        success: true,
-        data: { message: "Cart updated successfully", cart },
-      });
+    return res.status(200).json({
+      success: true,
+      data: { message: "Cart updated successfully", cart },
+    });
   },
 );
